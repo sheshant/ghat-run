@@ -32,11 +32,16 @@ let world, room, busy = false, fleet = {}, show = {}, player, racers = [], fx;
 const paintOf = (c) => PAINTS[c.id][st.paint[c.id] ?? 0], applyPaint = (car) => { const [, p, f] = paintOf(car.userData.spec), m = car.userData.mats.paint; m.color.set(p); m.userData.flip.value.set(f); };
 const fast = (i) => fleet[i] ??= (() => { const c = makeSuper(CARS[i], 'lo'); c.userData.mats.paint.userData.wet = { value: .5 }; applyPaint(c); return c; })(), fine = (i) => show[i] ??= (() => { const c = makeSuper(CARS[i], 'hi'); applyPaint(c); return c; })();
 
+// Fetch every sign, button and road picture up front, so no screen appears half drawn.
+const UI = 'blade-b blade-g blade-y board brake chai dial glass horn left maharaja megha needle number plate-c plate-r plate-y post right round stone-b stone-g stone-o stone-y toofan vajra'.split(' '), pics = [];
+const preload = () => Promise.allSettled([...UI.map((n) => `ui/${n}.webp`), ...ROADS.map((r) => `roads/${r[0]}.webp`)].map((u) => { const i = new Image(); i.src = u; pics.push(i); return i.decode(); }));
+
 async function boot() {
+  const art = preload();
   await Promise.all([document.fonts.load('80px Modak'), document.fonts.load('700 40px Khand')]).catch(() => {}); progress(.08, 'Unloading the cars'); await loadKit(); progress(.3, 'Growing the forest'); await breathe();
   await buildRoad(0, (k) => progress(.3 + k * .3)); progress(.62, 'Polishing the marble'); await breathe();
   room = makeGarage(renderer, hall); hall.environment = room.env; hall.environmentIntensity = 1; progress(.68, 'Waxing the paint');
-  for (let i = 0; i < 4; i++) { await breathe(); fast(i); progress(.7 + i * .06); } fx = makeFx(); dress(); await breathe(); progress(.96, 'Lighting the headlamps'); renderer.compile(roadScene, cam);
+  for (let i = 0; i < 4; i++) { await breathe(); fast(i); progress(.7 + i * .06); } fx = makeFx(); dress(); await breathe(); progress(.96, 'Lighting the headlamps'); await art; renderer.compile(roadScene, cam);
   const h = self.claude?.hot, keep = async (d) => { if (d?.car >= 0 && d.car < 4) { st.car = d.car; st.paint = d.paint ?? {}; Object.values(fleet).forEach(applyPaint); } if (d?.road > 0 && d.road < 4) await openRoad(d.road); go(['home', 'garage', 'road', 'lobby'].includes(d?.screen) ? d.screen : 'home'); }; h?.snapshot(() => ({ car: st.car, paint: st.paint, road: ROADS.findIndex((r) => r[0] === world.name), screen: st.screen })); if (h?.ready) h.ready(keep); else keep(h?.data); requestAnimationFrame(frame);
 }
 
