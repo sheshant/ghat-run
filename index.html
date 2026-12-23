@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ghat Run</title>
+<meta name="description" content="Race luxury supercars on four wild roads: a monsoon ghat, tea gardens, a white salt desert and a snowy pass. Free to play in your browser.">
+<meta property="og:title" content="Ghat Run">
+<meta property="og:description" content="Fast cars, wild roads, good friends.">
+<meta property="og:image" content="https://sheshant.github.io/ghat-run/roads/ghat.webp">
+<meta name="theme-color" content="#071417">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Khand:wght@500;600;700&family=Modak&display=swap" rel="stylesheet">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage" data-screen="load">
+  <canvas id="view" aria-label="3D view of the car and the road"></canvas>
+  <img id="roadpic" alt="" hidden>
+  <div class="shade" aria-hidden="true"></div>
+
+  <section id="load" class="screen"><h1 class="title xl" id="loadname">Ghat Run</h1><div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div><p id="loadmsg">Warming up the engines</p></section>
+
+  <section id="home" class="screen" hidden>
+    <h1 class="title xl">Ghat Run</h1>
+    <p class="sub">Fast cars, wild roads, good friends.</p>
+    <nav class="post" aria-label="Main menu"><span class="pole" aria-hidden="true"></span>
+      <button class="blade y" data-go="road"><b>Race friends</b><small>2 to 4 players</small></button>
+      <button class="blade g" data-go="race"><b>Quick race</b><small id="homeroad">Monsoon Ghat</small></button>
+      <button class="blade b" data-go="garage"><b>Garage</b><small id="homecar">Vajra</small></button>
+    </nav>
+    <div class="corner"><button class="round" id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button><button class="round" id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  </section>
+
+  <section id="garage" class="screen" hidden>
+    <header><button class="round" data-go="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1 class="title">Garage</h1></header>
+    <button class="round big prev" id="prev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+    <button class="round big next" id="next" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <aside class="spec"><h2 id="carname"></h2><p id="carkind"></p><dl id="stats"></dl><div id="paints" role="radiogroup" aria-label="Paint"></div>
+      <div class="row"><button class="plate c" id="doors" aria-pressed="false">Open doors</button><button class="plate y" id="drive">Drive this car</button></div></aside>
+    <p class="hint">Drag to turn the car<small>Based on <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Eric Chadwick and Unity Fan, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reshaped</small></p>
+  </section>
+
+  <section id="road" class="screen" hidden>
+    <header><button class="round" data-go="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1 class="title" id="roadname"></h1></header>
+    <div class="stones" id="stones" role="radiogroup" aria-label="Road"></div>
+    <aside class="lapbox"><p id="roadabout"></p><div class="laps"><button class="round" id="less" aria-label="Fewer laps"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><b id="laps" aria-live="polite"></b><button class="round" id="more" aria-label="More laps"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div><button class="plate y" data-go="lobby">Invite friends</button></aside>
+  </section>
+
+  <section id="lobby" class="screen" hidden>
+    <header><button class="round" data-go="road" aria-label="Back to roads"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1 class="title">Starting grid</h1></header>
+    <div class="code"><div class="number" id="code">482 913</div><button class="plate c" id="share">Copy code</button></div>
+    <div id="tags"></div>
+    <footer><p id="lobbyinfo"></p><button class="plate y" data-go="race">Start race</button></footer>
+  </section>
+
+  <section id="race" class="screen" hidden>
+    <div class="stone y pos"><b id="place">4<sup>th</sup></b><span id="lap">Lap 1/2</span></div>
+    <div class="boardsign" id="bend"><svg viewBox="0 0 76 36" aria-hidden="true"><path d="M20 5 6 18l14 13h-9L-3 18 11 5Z"/><path d="M42 5 28 18l14 13h-9L19 18 33 5Z"/><path d="M64 5 50 18l14 13h-9L41 18 55 5Z"/></svg><b></b></div>
+    <div class="clock"><b id="time">0:00.00</b><span id="gap"></span></div>
+    <button class="round pausebtn" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <svg id="map" role="img" aria-label="Map of the circuit with all cars"></svg>
+    <div id="names" aria-hidden="true"></div>
+    <div class="steer"><button class="ctl left" data-k="l" aria-label="Steer left"></button><button class="ctl right" data-k="r" aria-label="Steer right"></button></div>
+    <div class="dial" aria-hidden="true"><i class="needle"></i><b id="kmh">0</b><small>km/h</small></div>
+    <button class="ctl brake" data-k="b" aria-label="Brake"></button>
+    <button class="ctl chai" id="boost" aria-label="Chai boost"><i class="full"></i></button>
+    <button class="ctl horn" id="horn" aria-label="Horn"></button>
+    <div id="shout" class="title" aria-live="polite"></div>
+    <div id="paused" hidden><h2 class="title">Paused</h2><button class="plate y" id="resume">Keep racing</button><button class="plate c" id="restart">Start again</button><button class="plate c" data-go="home">Leave race</button></div>
+  </section>
+
+  <section id="results" class="screen" hidden>
+    <h1 class="title xl" id="verdict"></h1>
+    <ol id="table"></ol><p id="best"></p>
+    <div class="acts"><button class="plate y" data-go="race">Race again</button><button class="plate c" data-go="garage">Change car</button><button class="plate c" data-go="home">Home</button></div>
+  </section>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
